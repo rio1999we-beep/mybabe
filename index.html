@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Letter for Judy</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #ffe0e9;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden; /* لمنع ظهور شريط التمرير عند تحرك القلوب */
+        }
+
+        /* حاوية الظرف */
+        #envelope-container {
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.4s ease;
+            z-index: 20;
+        }
+
+        .envelope-icon {
+            font-size: 100px;
+            display: block;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));
+        }
+
+        #envelope-container:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* حاوية الرسالة */
+        #letter-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 320px;
+            max-width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .letter-window {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease-out;
+        }
+
+        .letter-window.open {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            color: #ff4d6d;
+            margin-bottom: 20px;
+        }
+
+        #letter-cat {
+            width: 180px;
+            height: 180px;
+            border-radius: 15px;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            height: 60px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+        }
+
+        .yes-btn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            z-index: 15;
+        }
+
+        .no-btn {
+            background-color: #adb5bd;
+            color: white;
+            position: absolute; /* ضروري للهروب */
+        }
+
+        #final-text {
+            display: none;
+            font-size: 24px;
+            color: #ff4d6d;
+            margin-top: 15px;
+            font-weight: bold;
+            animation: heartBeat 1.2s infinite;
+        }
+
+        /* أنيميشن القلوب المتساقطة */
+        .heart {
+            position: fixed;
+            top: -10px;
+            font-size: 20px;
+            color: #ff4d6d;
+            user-select: none;
+            pointer-events: none;
+            z-index: 5;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-container">
+        <span class="envelope-icon">✉️</span>
+        <p style="color: #ff4d6d; font-weight: bold;">جودي، لديكِ رسالة خاصة! اضغطي لفتحها</p>
+    </div>
+
+    <div id="letter-container">
+        <div class="letter-window">
+            <h2 id="letter-title">WILL YOU BE MY VALENTINE? ❤️</h2>
+            
+            <img id="letter-cat" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJueGZueXp6bm9pN21uYXFqZ3R4bmZ4bmZ4bmZ4bmZ4bmZ4bmZ4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/c76IJLufpNUMo/giphy.gif" alt="Cat asking">
+            
+            <div id="letter-buttons" class="buttons-container">
+                <button class="btn yes-btn">نعم</button>
+                <button class="btn no-btn">لا</button>
+            </div>
+
+            <p id="final-text">I LOOOOVE YOU JUDY ! 💖✨</p>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById("envelope-container");
+        const letterContainer = document.getElementById("letter-container");
+        const letterWindow = document.querySelector(".letter-window");
+        const noBtn = document.querySelector(".no-btn");
+        const yesBtn = document.querySelector(".yes-btn");
+        const title = document.getElementById("letter-title");
+        const catImg = document.getElementById("letter-cat");
+        const buttons = document.getElementById("letter-buttons");
+        const finalText = document.getElementById("final-text");
+
+        // 1. فتح الظرف
+        envelope.addEventListener("click", () => {
+            envelope.style.display = "none";
+            letterContainer.style.display = "flex";
+            setTimeout(() => {
+                letterWindow.classList.add("open");
+            }, 50);
+        });
+
+        // 2. منطق هروب زر "لا"
+        const moveButton = () => {
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            noBtn.style.position = "fixed";
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        };
+
+        noBtn.addEventListener("mouseover", moveButton);
+        noBtn.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // 3. وظيفة إنشاء القلوب
+        function createHeart() {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerHTML = "❤️";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = Math.random() * 2 + 3 + "s"; // مدة السقوط بين 3 لـ 5 ثواني
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = Math.random() * 20 + 10 + "px";
+            
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        // 4. عند الضغط على "نعم"
+        yesBtn.addEventListener("click", () => {
+            title.textContent = "يياااااي! 😍";
+            catImg.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM28yeG5ueGZueXp6bm9pN21uYXFqZ3R4bmZ4bmZ4bmZ4bmZ4bmZ4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/GeimqsH0TLDt4tScGw/giphy.gif";
+
+            buttons.style.display = "none";
+            finalText.style.display = "block";
+            document.body.style.backgroundColor = "#ffb3c1";
+
+            // تشغيل مطر القلوب بكثافة
+            setInterval(createHeart, 150);
+        });
+    </script>
+</body>
+</html>
